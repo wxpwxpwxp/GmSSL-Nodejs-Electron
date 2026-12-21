@@ -1,11 +1,18 @@
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, protocol, session } from 'electron'
+import log from 'electron-log'
 import icon from '../../resources/icon.png?asset'
-import { join } from 'path'
-import { is } from '@electron-toolkit/utils'
+import { registerGmsslProtocol } from './gmssl-protocol'
 // app.commandLine.appendSwitch(
 //   'ppapi-flash-path',
 //   '/Users/Aaron/workspace/electron-vue/resources/pepflashplayer.dll'
 // )
+
+protocol.registerSchemesAsPrivileged([
+  {
+    scheme: 'gmssl',
+    privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true }
+  }
+])
 
 function createWindow() {
   // Create the browser window.
@@ -16,9 +23,8 @@ function createWindow() {
     autoHideMenuBar: true,
     ...(process.platform === 'linux' ? { icon } : {}),
     webPreferences: {
-      preload: join(__dirname, '../preload/index.js'),
-      sandbox: false,
-      plugins: true
+      // contextIsolation: true,
+      sandbox: false
     }
   })
 
@@ -31,13 +37,8 @@ function createWindow() {
   //   return { action: 'deny' }
   // })
 
-  // HMR for renderer base on electron-vite cli.
-  // Load the remote URL for development or the local html file for production.
-  if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
-    mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
-  } else {
-    mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
-  }
+  // Load the national-cryptography site through the GmSSL protocol handler.
+  mainWindow.loadURL('gmssl://test1.gmssl.cn/')
 }
 
 // This method will be called when Electron has finished
@@ -46,6 +47,14 @@ function createWindow() {
 app
   .whenReady()
   .then(async () => {
+    log.transports.file.level = 'debug'
+    log.transports.console.level = 'debug'
+    log.info('Application started', {
+      version: app.getVersion(),
+      logFile: log.transports.file.getFile().path
+    })
+    registerGmsslProtocol(protocol, session.defaultSession.webRequest)
+
     // Set app user model id for windows
     // electronApp.setAppUserModelId('com.electron')
 
@@ -75,7 +84,7 @@ app
     })
   })
   .catch((error) => {
-    console.error('Failed to initialize the application:', error)
+    log.error('Failed to initialize the application:', error)
     app.quit()
   })
 
