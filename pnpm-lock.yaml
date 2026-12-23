@@ -15,8 +15,8 @@ importers:
         specifier: ^3.0.0
         version: 3.0.0(electron@11.5.0)
       '@lxrwwxp/gmssl-nodejs-https':
-        specifier: 1.1.0
-        version: 1.1.0
+        specifier: ^1.2.0
+        version: 1.2.0
       electron-log:
         specifier: 4.x
         version: 4.4.8
@@ -401,8 +401,8 @@ packages:
   '@jridgewell/trace-mapping@0.3.22':
     resolution: {integrity: sha512-Wf963MzWtA2sjrNt+g18IAln9lKnlRp+K2eH4jjIoF1wYeq3aMREpG09xhlhdzS0EjwU7qmUJYangWa+151vZw==}
 
-  '@lxrwwxp/gmssl-nodejs-https@1.1.0':
-    resolution: {integrity: sha512-oJP3W3roaiKlHvQ3u2n6uZe2hIE5VcAoo7bBUThH87msPwjs+NapUJdeG19SeHxM7yqMIoo2QKr7Boy4WeNy9Q==}
+  '@lxrwwxp/gmssl-nodejs-https@1.2.0':
+    resolution: {integrity: sha512-jWoFPCr3aQrnmkvnaO16jkg9XdqgMApze7MB3RXfQJTyqAjt4zE3V318sgXBGCjhLhJjqOBLhJ784NR164PO9w==}
     engines: {node: '>=12'}
 
   '@malept/cross-spawn-promise@1.1.1':
@@ -2263,7 +2263,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.4.15
 
-  '@lxrwwxp/gmssl-nodejs-https@1.1.0': {}
+  '@lxrwwxp/gmssl-nodejs-https@1.2.0': {}
 
   '@malept/cross-spawn-promise@1.1.1':
     dependencies:

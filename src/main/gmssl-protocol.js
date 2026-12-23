@@ -1,6 +1,7 @@
 import { app } from 'electron'
 import log from 'electron-log'
 import gmssl from '@lxrwwxp/gmssl-nodejs-https'
+import { readFile } from 'fs/promises'
 import { join } from 'path'
 
 const { axios } = gmssl
@@ -42,19 +43,26 @@ function safeHeaders(headers) {
   )
 }
 
-function getRequestBody(uploadData) {
+async function getRequestBody(uploadData, session) {
   if (!uploadData || uploadData.length === 0) return undefined
 
-  const chunks = uploadData.map((item) => {
-    if (!item.bytes) {
-      throw new Error('GMSSL page proxy does not support file upload bodies')
+  const chunks = []
+  for (const item of uploadData) {
+    if (item.bytes !== undefined) {
+      chunks.push(Buffer.from(item.bytes))
+    } else if (item.file) {
+      chunks.push(await readFile(item.file))
+    } else if (item.blobUUID) {
+      chunks.push(await session.getBlobData(item.blobUUID))
+    } else {
+      throw new Error('GMSSL page proxy encountered an unsupported upload body')
     }
-    return Buffer.from(item.bytes)
-  })
+  }
   return Buffer.concat(chunks)
 }
 
-export function registerGmsslProtocol(protocol, webRequest) {
+export function registerGmsslProtocol(protocol, session) {
+  const webRequest = session.webRequest
   protocol.registerBufferProtocol('gmssl', async (request, callback) => {
     const requestId = ++nextRequestId
     const startedAt = Date.now()
@@ -71,7 +79,7 @@ export function registerGmsslProtocol(protocol, webRequest) {
       }
 
       upstreamUrl = new URL(requestUrl.href.replace(/^gmssl:/, 'https:'))
-      const requestBody = getRequestBody(request.uploadData)
+      const requestBody = await getRequestBody(request.uploadData, session)
       log.debug(`[GMSSL:${requestId}] Request started`, {
         method: request.method,
         url: safeUrl(upstreamUrl.href),
@@ -104,6 +112,9 @@ export function registerGmsslProtocol(protocol, webRequest) {
         statusText: response.statusText,
         protocol: response.protocol,
         cipherSuite: response.cipherSuite,
+        connectionReused: response.connectionReused,
+        connectionId: response.connectionId,
+        connectionPool: response.connectionPool,
         headers: safeHeaders(response.headers),
         bodyBytes: body.length,
         durationMs: Date.now() - startedAt

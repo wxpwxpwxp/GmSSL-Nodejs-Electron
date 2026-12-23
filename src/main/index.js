@@ -53,7 +53,7 @@ app
       version: app.getVersion(),
       logFile: log.transports.file.getFile().path
     })
-    registerGmsslProtocol(protocol, session.defaultSession.webRequest)
+    registerGmsslProtocol(protocol, session.defaultSession)
 
     // Set app user model id for windows
     // electronApp.setAppUserModelId('com.electron')
